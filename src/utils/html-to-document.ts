@@ -15,6 +15,7 @@ import {
   scrubPdfmakeImages,
   type ImageSanitizeOptions,
 } from "./html-image-sanitizer.js";
+import { assertHtmlStructureWithinLimits } from "./html-structure-guard.js";
 import { PDF_GENERATION_TIMEOUT_MS } from "./limits.js";
 
 // Lazy-loaded libraries (imported only when needed)
@@ -119,6 +120,8 @@ export async function htmlToPDF(
     timeoutMs?: number;
   } = {}
 ): Promise<Buffer> {
+  assertHtmlStructureWithinLimits(htmlContent);
+
   // Lazy load dependencies
   if (!pdfMake) {
     const pdfmakeModule = await import("pdfmake/build/pdfmake.js");
@@ -363,6 +366,10 @@ export async function htmlToDOCX(
     orientation?: "portrait" | "landscape";
   } = {}
 ): Promise<Buffer> {
+  // Deeply nested or very wide HTML exhausts the converter's call stack or
+  // memory (htmlparser2/domutils advisories, no fix available for this line).
+  assertHtmlStructureWithinLimits(htmlContent);
+
   // Lazy load @turbodocx/html-to-docx (maintained fork with better Word compatibility)
   if (!HTMLtoDOCX) {
     const module = await import("@turbodocx/html-to-docx");

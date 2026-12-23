@@ -24,6 +24,16 @@ export const MAX_DECODED_IMAGE_PIXELS = 16 * 1024 * 1024;
 /** Hard upper bound for rendering one PDF from HTML before the write fails. */
 export const PDF_GENERATION_TIMEOUT_MS = 30_000;
 
+/**
+ * Maximum element nesting depth of HTML converted to PDF/DOCX. The converters
+ * walk the document recursively and overflow the call stack somewhere between
+ * 1,000 and 2,000 levels, after spending many seconds of CPU.
+ */
+export const MAX_HTML_NESTING_DEPTH = 256;
+
+/** Maximum number of elements in HTML converted to PDF/DOCX. */
+export const MAX_HTML_ELEMENTS = 50_000;
+
 // ---------------------------------------------------------------------------
 // Read paths (VFO-15)
 // ---------------------------------------------------------------------------
