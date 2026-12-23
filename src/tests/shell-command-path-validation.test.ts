@@ -429,4 +429,31 @@ describe("Shell Command Path Validation", () => {
       ).rejects.toThrow();
     });
   });
+
+  describe("Tilde expansion the server cannot resolve", () => {
+    test("blocks ~user, ~+ and ~- paths the child shell would expand", async () => {
+      // bash expands ~user from the user database and ~+ / ~- from its own
+      // session ($PWD / $OLDPWD), which the server cannot see. Such operands
+      // cannot be validated and must be refused.
+      const commands = [
+        "cat ~root/secret.txt",
+        "echo x > ~root/escape.txt",
+        "cat ~-/secret.txt",
+        "ls ~+",
+      ];
+      for (const command of commands) {
+        await expect(
+          handleShellTool("execute_shell", { command, workdir: allowedDir })
+        ).rejects.toThrow(/cannot be resolved/);
+      }
+    });
+
+    test("still allows quoted tildes, which the shell does not expand", async () => {
+      const result = await handleShellTool("execute_shell", {
+        command: "echo '~root'",
+        workdir: allowedDir,
+      });
+      expect(result.isError).toBe(false);
+    });
+  });
 });
