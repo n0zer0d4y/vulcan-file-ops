@@ -430,23 +430,30 @@ describe("Shell Command Path Validation", () => {
     });
   });
 
-
-  describe("Tilde user expansion", () => {
-    test("blocks ~user paths the child shell would expand from /etc/passwd", async () => {
-      // ~user expands in the child shell via /etc/passwd (and ~+ / ~- from the
-      // session), which the server cannot resolve, so validation must refuse.
+  describe("Tilde expansion the server cannot resolve", () => {
+    test("blocks ~user, ~+ and ~- paths the child shell would expand", async () => {
+      // bash expands ~user from the user database and ~+ / ~- from its own
+      // session ($PWD / $OLDPWD), which the server cannot see. Such operands
+      // cannot be validated and must be refused.
       const commands = [
-        `cat ~root/${"secret_poc.txt"}`,
-        `cat ~sandbox/secret_poc.txt`,
-        `echo PWN > ~root/escape_poc.txt`,
-        `pwd ~+ && cat /etc/hostname`,
+        "cat ~root/secret.txt",
+        "echo x > ~root/escape.txt",
+        "cat ~-/secret.txt",
+        "ls ~+",
       ];
       for (const command of commands) {
-        if (!command.startsWith("cat") && !command.startsWith("echo") && !command.startsWith("pwd")) continue;
-        await expect(handleShellTool("execute_shell", { command })).rejects.toThrow(
-          /Access denied/i
-        );
+        await expect(
+          handleShellTool("execute_shell", { command, workdir: allowedDir })
+        ).rejects.toThrow(/cannot be resolved/);
       }
+    });
+
+    test("still allows quoted tildes, which the shell does not expand", async () => {
+      const result = await handleShellTool("execute_shell", {
+        command: "echo '~root'",
+        workdir: allowedDir,
+      });
+      expect(result.isError).toBe(false);
     });
   });
 });
