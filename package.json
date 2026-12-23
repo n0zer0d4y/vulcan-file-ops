@@ -89,7 +89,7 @@
     "@jest/globals": "30.2.0",
     "@types/html-to-docx": "^1.8.0",
     "@types/jest": "^30.0.0",
-    "@types/jsdom": "^27.0.0",
+    "@types/jsdom": "^30.0.0",
     "@types/minimatch": "^5.1.2",
     "@types/node": "^22",
     "@types/pdf-parse": "^1.1.5",
