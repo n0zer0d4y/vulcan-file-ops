@@ -114,7 +114,8 @@ describe("read size limits (VFO-15)", () => {
           })
         )
       ).toBe("x\ny");
-    });
+      // Scans an 11 MB line: about 1 s alone, longer when the suites run in parallel.
+    }, 30000);
 
     test("head/tail/range refuse to buffer a single line above the cap", async () => {
       const oneLine = await makeFile("one-line.bin", MAX_TEXT_READ_BYTES + MB);
