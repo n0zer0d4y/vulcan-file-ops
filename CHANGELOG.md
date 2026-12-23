@@ -9,6 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 
+## [1.3.1] - 2026-12-23
+
+Security release. Upgrading is recommended for everyone on 1.3.0 or earlier.
+
+### Security
+
+- **execute_shell: tilde paths could reach outside the allowed directories on Linux and macOS.** `bash` expands `~user` from the user database and `~+` / `~-` from its own session, but these words were validated as relative paths under the working directory, so a command such as `cat ~root/file` passed validation. Unquoted tilde words other than `~`, `~/` and `~\` are now refused as unresolvable. Quoted tildes, which the shell does not expand, are unaffected. Reported and fixed by @kalt2212 in #14.
+- **PDF/DOCX generation: deeply nested or very wide HTML exhausted CPU and memory.** HTML nested 2,000 or more levels deep ran for 10 to 30 seconds before failing with a call stack overflow, and 100,000 elements used about 640 MB. HTML nested more than 256 levels deep or with more than 50,000 elements is now refused before conversion. This also covers the open `domutils` advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr and related), which have no fix for the `htmlparser2` version that `@turbodocx/html-to-docx` requires.
+- **Dependencies updated**, limited to versions published at least 14 days ago:
+  - `@modelcontextprotocol/sdk` 1.30.0 to 1.32.2 (fixes GHSA-22jm-h49p-29qw, GHSA-46jr-4wx8-v453, GHSA-f897-62hf-6gxq, GHSA-6qxp-vccf-f47h, GHSA-rvq5-wwqv-78pq and GHSA-6prh-2h8m-c8cw).
+  - `minimatch` 10 to 11.0.12 (fixes GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4).
+  - Transitive fixes for `cross-spawn`, `axios`, `follow-redirects`, `parse5`, `probe-image-size`, `ws`, `qs`, `body-parser`, `hono`, `@hono/node-server`, `fast-uri`, `ip-address`, `source-map-js` and `terser`.
+  - `docx` 9.15.1, `@turbodocx/html-to-docx` 1.23.3, `html-to-pdfmake` 2.5.36 and `mammoth` 1.13.0.
+
+### Known issues
+
+- `zod` 3 has a memory-exhaustion advisory (GHSA-mrhx-c7xc-m3w5) that is fixed only in zod 4. Upgrading changes how tool input schemas are generated, so it is planned as a separate release.
+- `pdfjs-dist` (through `officeparser`) has GHSA-hq66-cqwq-w95j. It is not reachable: PDF files are read with `pdf-parse`, never with `officeparser`, and the issue requires a browser PDF viewer with scripting enabled.
+
+### Removed
+
+- `glob` dependency, which was never used.
+
+### Fixed
+
+- An intermittently failing test (`read-limits`) now has enough time when all suites run in parallel.
+
 ## [1.3.0] - 2026-10-04
 
 Security hardening release. Upgrading is strongly recommended. See **Breaking Changes** before upgrading.

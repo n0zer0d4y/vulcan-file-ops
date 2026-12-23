@@ -964,6 +964,11 @@ This server has been comprehensively audited against known vulnerabilities and s
 
 **Latest Security Audits:**
 
+- 📋 Security release 1.3.1 - December 2026
+  - **Fixed**: tilde paths (`~user`, `~+`, `~-`) in `execute_shell` that `bash` expands outside the approved directories (reported in #14), CPU and memory exhaustion from deeply nested or very wide HTML in PDF/DOCX generation
+  - **Dependencies**: MCP SDK 1.32.2, `minimatch` 11 and transitive security fixes, with the same 14-day release quarantine
+  - See [CHANGELOG.md](CHANGELOG.md) for details
+
 - 📋 Security hardening release 1.3.0 - October 2026
   - **Scope**: Independent audit of GitHub issue #3 plus a Snyk Open Source / Snyk Code / container scan and manual review
   - **Fixed**: newline command chaining past the allowlist, shell path validation gaps (slash paths, redirections, symlinks), self-approved dangerous commands, `make_directory` symlink escape, AI-initiated directory registration without consent, `.env` loading from the working directory, PDF image handling that could crash the server or fetch remote URLs, unbounded regex/read/decompression resource use, symlink dereferencing in directory copies
